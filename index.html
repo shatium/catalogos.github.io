@@ -557,6 +557,38 @@
 .flip-card .editorial-back .hexagon-chart{max-width:180px;}
 .flip-card .editorial-back .pyramid-level{flex-shrink:0;}
 @media(max-width:600px){.flip-card .editorial-back .hexagon-chart{max-width:165px}.flip-card .editorial-back .olfactory-editorial p{font-size:.87rem}}
+</style><style id="shatium-fluid-cards">
+/* Only catalogue and collection cards: normal document flow, no nested scroll or 3D layers. */
+.collection-sets .lux-sets-grid,.showcase-container{align-items:start}
+.collection-sets .lux-set,.collection-sets .lux-set.set-flipped{height:auto;min-height:0;perspective:none;padding:0;transform:none}
+.collection-sets .set-inner,.collection-sets .lux-set.set-flipped .set-inner{display:block;height:auto;transform:none;transform-style:flat;transition:none}
+.collection-sets .set-face{position:relative;display:flex;min-height:0;height:auto;overflow:visible;transform:none;backface-visibility:visible;-webkit-backface-visibility:visible;gap:10px;padding:20px 16px;touch-action:pan-y}
+.collection-sets .set-front{justify-content:flex-start;min-height:350px}
+.collection-sets .set-front .lux-set-imgs{height:145px;margin:0;gap:6px}
+.collection-sets .set-front .lux-kicker{margin-bottom:0}
+.collection-sets .set-front .set-price,.collection-sets .set-back .set-price{margin-top:5px}
+.collection-sets .set-back .lux-set-imgs{height:85px}
+.collection-sets .set-back{display:none;pointer-events:auto}
+.collection-sets .set-flipped .set-front{display:none}
+.collection-sets .set-flipped .set-back{display:flex;animation:shatium-face-in .22s ease-out}
+.collection-sets .set-front .set-note{font-size:.63rem}
+.collection-sets .set-front .set-turn{min-height:44px;margin-top:0}
+#seccion-essentials .flip-card,#seccion-originals .flip-card,#seccion-decants .flip-card{height:auto!important;min-height:0;perspective:none;transform:none!important;transition:none;touch-action:pan-y}
+.showcase-container .flip-card-inner,.showcase-container .flip-card.is-flipped .flip-card-inner{height:auto;transform:none;transform-style:flat;transition:none}
+.showcase-container .flip-card-front,.showcase-container .flip-card-back{position:relative;height:auto;min-height:0;overflow:visible!important;transform:none;backface-visibility:visible;-webkit-backface-visibility:visible;touch-action:pan-y}
+.showcase-container .flip-card-front{display:flex}
+.showcase-container .flip-card-back{display:none}
+.showcase-container .is-flipped .flip-card-front{display:none}
+.showcase-container .is-flipped .flip-card-back{display:flex;animation:shatium-face-in .22s ease-out}
+.showcase-container .card-front-content{height:auto;flex:none}
+.showcase-container .editorial-back .olfactory-editorial{flex:none;min-height:0}
+.showcase-container .hexagon-chart-wrapper{margin-top:12px!important}
+.showcase-container .lux-buy-row,.showcase-container .orig-authenticity-badge{margin-top:12px}
+.showcase-container .card-img-container img,#seccion-originals .card-img-container img{transform:none!important;transition:none}
+.showcase-container .reveal{opacity:1;transform:none;transition:none}
+@keyframes shatium-face-in{from{opacity:.65}to{opacity:1}}
+@media(max-width:600px){.collection-sets .set-face{padding:16px 14px;gap:8px}.collection-sets .set-front{min-height:0}.collection-sets .set-front .lux-set-imgs{height:135px}.collection-sets .set-back .choice-label select{min-height:44px}.showcase-container .flip-card-front,.showcase-container .flip-card-back{padding:22px 18px}}
+@media(prefers-reduced-motion:reduce){.collection-sets .set-flipped .set-back,.showcase-container .is-flipped .flip-card-back{animation:none}}
 </style></head>
 <body>
 <header class="lux-nav"><a class="lux-word" href="#inicio" onclick="closeQuizPage()">SHATIUM</a><nav><button onclick="irColeccion('essentials')">Essentials</button><button onclick="irColeccion('originals')">Originals</button><button onclick="irColeccion('decants')">Decants</button><a href="#olfactory-quiz" onclick="openQuizPage(event)">Test olfativo</a></nav><button class="lux-bag" onclick="abrirCreadorCombos()">Bolsa <span id="bag-count">0</span></button></header>
@@ -2314,7 +2346,7 @@
 
             document.querySelectorAll('.flip-card').forEach(card => {
                 card.addEventListener('click', function(e) {
-                    if(e.target.tagName !== 'BUTTON' && !String(e.target.className).includes('sticker')) {
+                    if(!e.target.closest('button,a,input,select,textarea,label,[role=button]') && !String(e.target.className).includes('sticker')) {
                         this.classList.toggle('is-flipped');
                     }
                 });
@@ -2481,7 +2513,7 @@ function quizResults(){const a=quizAnswers;const norm=t=>t.toLowerCase().normali
 
 function openQuizPage(e){if(e)e.preventDefault();document.getElementById('inicio').hidden=true;document.getElementById('catalogo').hidden=true;document.querySelectorAll('[id^="seccion-"]').forEach(el=>el.hidden=true);document.getElementById('olfactory-quiz').hidden=false;document.getElementById('olfactory-quiz').scrollIntoView({behavior:'smooth'});}
 function closeQuizPage(){document.getElementById('olfactory-quiz').hidden=true;document.getElementById('inicio').hidden=false;document.getElementById('catalogo').hidden=false;document.querySelectorAll('[id^="seccion-"]').forEach(el=>el.hidden=false);}
-function launch(){iniciarLux();showQuiz();if(!matchMedia('(prefers-reduced-motion: reduce)').matches){let pending=false;addEventListener('scroll',()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{document.querySelectorAll('#seccion-originals .card-img-container img').forEach(img=>{const r=img.getBoundingClientRect();img.style.setProperty('--zoom',1+.12*Math.max(0,1-Math.abs(r.top+r.height/2-innerHeight/2)/innerHeight));});pending=false;});},{passive:true});}} if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',launch);else launch();
+function launch(){iniciarLux();showQuiz();} if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',launch);else launch();
 </script>
 </body>
 </html>
