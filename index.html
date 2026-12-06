@@ -570,7 +570,7 @@
 .collection-sets .set-back .lux-set-imgs{height:85px}
 .collection-sets .set-back{display:none;pointer-events:auto}
 .collection-sets .set-flipped .set-front{display:none}
-.collection-sets .set-flipped .set-back{display:flex;animation:shatium-face-in .22s ease-out}
+.collection-sets .set-flipped .set-back{display:flex;animation:none}
 .collection-sets .set-front .set-note{font-size:.63rem}
 .collection-sets .set-front .set-turn{min-height:44px;margin-top:0}
 #seccion-essentials .flip-card,#seccion-originals .flip-card,#seccion-decants .flip-card{height:auto!important;min-height:0;perspective:none;transform:none!important;transition:none;touch-action:pan-y}
@@ -579,7 +579,7 @@
 .showcase-container .flip-card-front{display:flex}
 .showcase-container .flip-card-back{display:none}
 .showcase-container .is-flipped .flip-card-front{display:none}
-.showcase-container .is-flipped .flip-card-back{display:flex;animation:shatium-face-in .22s ease-out}
+.showcase-container .is-flipped .flip-card-back{display:flex;animation:none}
 .showcase-container .card-front-content{height:auto;flex:none}
 .showcase-container .editorial-back .olfactory-editorial{flex:none;min-height:0}
 .showcase-container .hexagon-chart-wrapper{margin-top:12px!important}
@@ -605,6 +605,23 @@
 @media(hover:hover){.collection-sets .lux-set:hover .set-front,.showcase-container .flip-card:hover .flip-card-front{animation-play-state:paused;border-color:#ffffff75}}
 @media(prefers-reduced-motion:reduce){.collection-sets .set-front,.showcase-container .flip-card-front{animation:none!important;translate:none}}
 </style>
+<script id="shatium-card-flip">
+/* Transient 3D flip; cards remain in normal document flow. */
+function shatiumFlip(card, innerSelector, change, reverse=false){
+ const inner=card.querySelector(innerSelector);
+ if(!inner||card.dataset.turning==='1')return;
+ if(!inner.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches){change();return;}
+ card.dataset.turning='1';
+ const angle=reverse?-90:90;
+ const out=inner.animate([{transform:'perspective(1200px) rotateY(0deg)'},{transform:`perspective(1200px) rotateY(${angle}deg)`}],{duration:230,easing:'ease-in',fill:'forwards'});
+ out.onfinish=()=>{
+  change();out.oncancel=null;out.cancel();
+  const incoming=inner.animate([{transform:`perspective(1200px) rotateY(${-angle}deg)`},{transform:'perspective(1200px) rotateY(0deg)'}],{duration:290,easing:'ease-out'});
+  incoming.onfinish=incoming.oncancel=()=>{delete card.dataset.turning;};
+ };
+ out.oncancel=()=>{delete card.dataset.turning;};
+}
+</script>
 </head>
 <body>
 <header class="lux-nav"><a class="lux-word" href="#inicio" onclick="closeQuizPage()">SHATIUM</a><nav><button onclick="irColeccion('essentials')">Essentials</button><button onclick="irColeccion('originals')">Originals</button><button onclick="irColeccion('decants')">Decants</button><a href="#olfactory-quiz" onclick="openQuizPage(event)">Test olfativo</a></nav><button class="lux-bag" onclick="abrirCreadorCombos()">Bolsa <span id="bag-count">0</span></button></header>
@@ -2363,7 +2380,7 @@
             document.querySelectorAll('.flip-card').forEach(card => {
                 card.addEventListener('click', function(e) {
                     if(!e.target.closest('button,a,input,select,textarea,label,[role=button]') && !String(e.target.className).includes('sticker')) {
-                        this.classList.toggle('is-flipped');
+                        shatiumFlip(this,'.flip-card-inner',()=>this.classList.toggle('is-flipped'),this.classList.contains('is-flipped'));
                     }
                 });
             });
@@ -2472,7 +2489,7 @@ const perfilesSet=setsShatium.map(s=>s.desc);
 function itemsSet(i){return [...document.querySelectorAll(`#set-${i} select.set-fragrance`)].map((el,j)=>({...nuevoItem(Number(el.value),setsShatium[i].items[j][1]),concentracion:document.querySelector(`#set-${i} select[data-intensity="${j}"]`)?.value||'base'}));}
 function comboPhoto(p,set){const photos={23:'deshat1.png',24:'deshat7.png',25:'deshat6.png',26:'deshat2.png',27:'deshat3.png',28:'deshat4.png',29:'deshat5.png'};return (set?.section==='originals'||set?.section==='decants')&&Number(p.capacidad)!==100?(photos[p.dbId]||p.img):p.img;}
 function actualizarSet(i){const el=document.getElementById('set-'+i),items=itemsSet(i),old=carrito;carrito=items.map(p=>({...p,setName:setsShatium[i].title,setGroup:1}));const d=calcularTotales();carrito=old;el.querySelectorAll('.lux-set-imgs').forEach(x=>x.innerHTML=items.map(p=>`<img src="${comboPhoto(p,setsShatium[i])}" alt="${p.nombre}" loading="lazy">`).join(''));el.querySelectorAll('.set-price').forEach(x=>x.innerHTML=`<strong>$${d.totalFinal.toFixed(2)}</strong> ${d.ahorro>0?`<del>$${d.totalBase.toFixed(2)}</del><small>Ahorras $${d.ahorro.toFixed(2)}</small>`:`<small>Precio habitual de la selección</small>`}`);}
-function girarSet(i,abierto){const el=document.getElementById('set-'+i);el.classList.toggle('set-flipped',abierto);const front=el.querySelector('.set-front'),back=el.querySelector('.set-back');front.inert=abierto;back.inert=!abierto;front.setAttribute('aria-hidden',String(abierto));back.setAttribute('aria-hidden',String(!abierto));(abierto?back.querySelector('.set-turn'):front.querySelector('.set-turn')).focus({preventScroll:true});}
+function girarSet(i,abierto){const el=document.getElementById('set-'+i);if(!el||el.classList.contains('set-flipped')===abierto)return;shatiumFlip(el,'.set-inner',()=>{el.classList.toggle('set-flipped',abierto);const front=el.querySelector('.set-front'),back=el.querySelector('.set-back');front.inert=abierto;back.inert=!abierto;front.setAttribute('aria-hidden',String(abierto));back.setAttribute('aria-hidden',String(!abierto));(abierto?back.querySelector('.set-turn'):front.querySelector('.set-turn')).focus({preventScroll:true});},!abierto);}
 function añadirSet(i){const group=Date.now()+Math.random();carrito.push(...itemsSet(i).map(p=>({...p,setName:setsShatium[i].title,setGroup:group})));abrirCreadorCombos();}
 function iniciarLux(){setsShatium.forEach((set,i)=>{const grid=document.getElementById('grid-sets-'+set.section);const el=document.createElement('article');el.className='lux-set';el.id='set-'+i;el.innerHTML=`<div class="set-inner"><div class="set-face set-front" onclick="girarSet(${i},true)"><span class="lux-kicker">${set.line}</span><div class="lux-set-imgs"></div><h3>${set.title}</h3><p>${set.desc}</p><span class="set-emblem">${setEmblems[set.title] || 'Selección exclusiva'}</span><div class="set-price"></div>${set.section==='essentials'?`<small class="set-note">${set.items.length} refills de 5 ml rellenables de regalo${set.items.length===3?' · Envío gratis en compras superiores a $50':''}</small>`:''}<button type="button" class="lux-set-btn set-turn" onclick="event.stopPropagation();girarSet(${i},true)">PERSONALIZAR MI COMBO ↻</button></div><div class="set-face set-back" inert aria-hidden="true"><button type="button" class="set-turn" onclick="girarSet(${i},false)">← VOLVER</button><span class="lux-kicker">THE SHATIUM EDIT</span><h3>${set.title}</h3><p>Elige tus fragancias favoritas dentro de esta selección.</p><div class="lux-set-imgs"></div><div class="set-options">${set.items.map(([id,cap],j)=>`<label class="choice-label">${cap===100&&id>=23&&id<=29?"Botella sellada":id>=23&&id<=29?"Decant original":"Inspiración"} ${j+1} · ${cap===100&&id>=23&&id<=29?"· tamaño de catálogo":cap+" ml"}<select class="set-fragrance" onchange="actualizarSet(${i})">${opcionesSets[i][j].map(k=>{const p=dbPerfumes.find(x=>x.id===k);return `<option value="${k}" ${k===id?'selected':''}>${p.nombre}${p.tipo==='plus'?' · Plus':''}</option>`}).join('')}</select>${set.section==='essentials'?`<select aria-label="Concentración ${j+1}" data-intensity="${j}" onchange="actualizarSet(${i})"><option value="base">Standard</option><option value="p20">Intense (+$3)</option></select>`:''}</label>`).join('')}</div><div class="set-price" aria-live="polite"></div>${set.section==='essentials'?`<small class="set-note">${set.items.length} refills de regalo${set.items.length===3?' · Envío gratis en compras superiores a $50':''}</small>`:''}<button class="lux-set-btn" onclick="añadirSet(${i})">AÑADIR MI COMBO</button></div></div>`;grid.append(el);actualizarSet(i);});
  document.querySelectorAll('[id^="seccion-"] .flip-card').forEach(c=>{const sec=c.closest('[id^="seccion-"]').id;const img=c.querySelector('.card-img-container img');if(!img)return;const p=dbPerfumes.find(x=>x.img===img.getAttribute('src'));if(!p)return;c.dataset.brand=p.marca;agregarPerfil(c,p);const cap=sec==='seccion-decants'?5:100;const price=obtenerPrecioUnitarioItem(nuevoItem(p.id,cap));const row=document.createElement('div');row.className='lux-buy-row';row.innerHTML=`<span>${p.categoria==='essentials'?'Inspiración · ':''}${cap} ml · $${price.toFixed(2)}</span><button class="lux-add" onclick="event.stopPropagation();añadirDirecto(${p.id},${cap})">AÑADIR</button>`;c.querySelector('.flip-card-front').append(row);});filtrarCatalogo();
