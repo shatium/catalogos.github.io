@@ -589,7 +589,23 @@
 @keyframes shatium-face-in{from{opacity:.65}to{opacity:1}}
 @media(max-width:600px){.collection-sets .set-face{padding:16px 14px;gap:8px}.collection-sets .set-front{min-height:0}.collection-sets .set-front .lux-set-imgs{height:135px}.collection-sets .set-back .choice-label select{min-height:44px}.showcase-container .flip-card-front,.showcase-container .flip-card-back{padding:22px 18px}}
 @media(prefers-reduced-motion:reduce){.collection-sets .set-flipped .set-back,.showcase-container .is-flipped .flip-card-back{animation:none}}
-</style></head>
+</style><style id="shatium-crystal-motion">
+/* Crystal finish: static reflections, no live blur or scroll-driven effects. */
+.collection-sets .set-face,.showcase-container .flip-card-front,.showcase-container .flip-card-back{
+ background:linear-gradient(132deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.035) 25%,transparent 46%),linear-gradient(155deg,#242427,#151517 57%,#0e0e10);
+ border:1px solid rgba(232,232,239,.25);border-top-color:rgba(255,255,255,.48);border-left-color:rgba(255,255,255,.32);
+ border-radius:19px;box-shadow:inset 0 1px 0 #ffffff20,inset 0 -1px 0 #ffffff08,0 9px 20px #0005;
+}
+.collection-sets .set-front,.showcase-container .flip-card-front{animation:shatium-gentle-float 9s ease-in-out infinite;animation-play-state:paused}
+.collection-sets .crystal-visible:not(.set-flipped) .set-front,.showcase-container .crystal-visible:not(.is-flipped) .flip-card-front{animation-play-state:running}
+.collection-sets .lux-set:nth-child(3n+2) .set-front,.showcase-container .flip-card:nth-child(3n+2) .flip-card-front{animation-delay:-3s}
+.collection-sets .lux-set:nth-child(3n) .set-front,.showcase-container .flip-card:nth-child(3n) .flip-card-front{animation-delay:-6s}
+@keyframes shatium-gentle-float{0%,100%{translate:0 0}50%{translate:0 -4px}}
+.collection-sets .lux-set:focus-within .set-front,.showcase-container .flip-card:focus-within .flip-card-front{animation-play-state:paused}
+@media(hover:hover){.collection-sets .lux-set:hover .set-front,.showcase-container .flip-card:hover .flip-card-front{animation-play-state:paused;border-color:#ffffff75}}
+@media(prefers-reduced-motion:reduce){.collection-sets .set-front,.showcase-container .flip-card-front{animation:none!important;translate:none}}
+</style>
+</head>
 <body>
 <header class="lux-nav"><a class="lux-word" href="#inicio" onclick="closeQuizPage()">SHATIUM</a><nav><button onclick="irColeccion('essentials')">Essentials</button><button onclick="irColeccion('originals')">Originals</button><button onclick="irColeccion('decants')">Decants</button><a href="#olfactory-quiz" onclick="openQuizPage(event)">Test olfativo</a></nav><button class="lux-bag" onclick="abrirCreadorCombos()">Bolsa <span id="bag-count">0</span></button></header>
 <section class="hero reveal active" id="inicio">
@@ -2514,6 +2530,16 @@ function quizResults(){const a=quizAnswers;const norm=t=>t.toLowerCase().normali
 function openQuizPage(e){if(e)e.preventDefault();document.getElementById('inicio').hidden=true;document.getElementById('catalogo').hidden=true;document.querySelectorAll('[id^="seccion-"]').forEach(el=>el.hidden=true);document.getElementById('olfactory-quiz').hidden=false;document.getElementById('olfactory-quiz').scrollIntoView({behavior:'smooth'});}
 function closeQuizPage(){document.getElementById('olfactory-quiz').hidden=true;document.getElementById('inicio').hidden=false;document.getElementById('catalogo').hidden=false;document.querySelectorAll('[id^="seccion-"]').forEach(el=>el.hidden=false);}
 function launch(){iniciarLux();showQuiz();} if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',launch);else launch();
+</script>
+<script id="shatium-crystal-observer">
+(function(){
+ function initCrystal(){
+  if(!('IntersectionObserver' in window))return;
+  const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>entry.target.classList.toggle('crystal-visible',entry.isIntersecting));},{threshold:0});
+  document.querySelectorAll('.collection-sets .lux-set,.showcase-container .flip-card').forEach(card=>observer.observe(card));
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initCrystal);else initCrystal();
+})();
 </script>
 </body>
 </html>
