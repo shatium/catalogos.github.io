@@ -605,6 +605,20 @@
 @media(hover:hover){.collection-sets .lux-set:hover .set-front,.showcase-container .flip-card:hover .flip-card-front{animation-play-state:paused;border-color:#ffffff75}}
 @media(prefers-reduced-motion:reduce){.collection-sets .set-front,.showcase-container .flip-card-front{animation:none!important;translate:none}}
 </style>
+<style id="shatium-chart-9am">
+/* Afnan 9 AM: mismo tamaño de gráfico que el resto de la colección. */
+.flip-card .hexagon-chart.chart-9am {
+    width: 180px;
+    max-width: 100%;
+    height: 180px;
+    flex: 0 0 auto;
+    margin-inline: auto;
+}
+.flip-card .chart-9am svg { display: block; }
+@media (max-width: 600px) {
+    .flip-card .hexagon-chart.chart-9am { width: 165px; height: 165px; }
+}
+</style>
 </head>
 <body>
 <header class="lux-nav"><a class="lux-word" href="#inicio" onclick="closeQuizPage()">SHATIUM</a><nav><button onclick="irColeccion('essentials')">Essentials</button><button onclick="irColeccion('originals')">Originals</button><button onclick="irColeccion('decants')">Decants</button><a href="#olfactory-quiz" onclick="openQuizPage(event)">Test olfativo</a></nav><button class="lux-bag" onclick="abrirCreadorCombos()">Bolsa <span id="bag-count">0</span></button></header>
@@ -1655,7 +1669,7 @@
 <div class="pyramid-level"><h5>Corazón</h5><strong>Lavanda, Flor de azahar del naranjo, Manzana verde, Rosa</strong></div>
 <div class="pyramid-level"><h5>Base</h5><strong>Almizcle, Musgo, Cedro, Pachulí</strong></div>
 <div class="hexagon-chart-wrapper">
-<div class="hexagon-chart" data-day="97" data-fall="34" data-night="20" data-spring="89" data-summer="100" data-winter="15"></div>
+<div class="hexagon-chart chart-9am" data-day="97" data-fall="34" data-night="20" data-spring="89" data-summer="100" data-winter="15"></div>
 </div>
 <div class="shatium-review-box">
 <span class="shatium-review-label">✦ Reseña SHATIUM ✦</span>
@@ -2036,7 +2050,7 @@
 <div class="pyramid-level"><h5>Corazón</h5><strong>Lavanda, Flor de azahar del naranjo, Manzana verde, Rosa</strong></div>
 <div class="pyramid-level"><h5>Base</h5><strong>Almizcle, Musgo, Cedro, Pachulí</strong></div>
 <div class="hexagon-chart-wrapper">
-<div class="hexagon-chart" data-day="97" data-fall="34" data-night="20" data-spring="89" data-summer="100" data-winter="15"></div>
+<div class="hexagon-chart chart-9am" data-day="97" data-fall="34" data-night="20" data-spring="89" data-summer="100" data-winter="15"></div>
 </div>
 <div class="orig-prices-grid">
 <div class="orig-price-tile">
